@@ -187,11 +187,21 @@ def write_settings(plan: Plan) -> Path | None:
 
 
 def copy_emitter() -> Path:
+    """Copy the packaged emitter into place atomically.
+
+    Hooks may start the emitter at any moment, so it is never rewritten in place:
+    the new copy goes to a temporary file in the same directory and is renamed over it.
+    """
     dest = paths.emit_path()
     paths.ensure_dir(dest.parent)
-    with as_file(files("aftercode").joinpath("emit", paths.EMIT_NAME)) as src:
-        shutil.copyfile(src, dest)
-    dest.chmod(0o755)
+    tmp = dest.with_name(f".{dest.name}.tmp-{os.getpid()}")
+    try:
+        with as_file(files("aftercode").joinpath("emit", paths.EMIT_NAME)) as src:
+            shutil.copyfile(src, tmp)
+        tmp.chmod(0o755)
+        os.replace(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)
     return dest
 
 

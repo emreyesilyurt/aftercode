@@ -224,6 +224,20 @@ def test_install_repairs_modified_emitter(home: Path) -> None:
     assert len(backups(home)) == 1  # settings untouched, no new backup
 
 
+def test_emitter_is_replaced_by_rename_not_rewritten_in_place(home: Path) -> None:
+    """A hook may be running the old emitter: the old file must stay intact, not be overwritten."""
+    old = install.copy_emitter()
+    old.write_text("#!/bin/sh\nexit 0\n")
+    old_inode = old.stat().st_ino
+    with old.open("rb") as running:  # stands in for a shell that has the old script open
+        new = install.copy_emitter()
+        assert running.read() == b"#!/bin/sh\nexit 0\n"  # the open file was not rewritten
+    assert new.stat().st_ino != old_inode
+    assert new.read_bytes() == install.packaged_emitter_bytes()
+    assert new.stat().st_mode & 0o777 == 0o755
+    assert [p.name for p in new.parent.iterdir()] == [new.name]  # no temp file left behind
+
+
 def test_uninstall_restores_and_is_idempotent(home: Path) -> None:
     path = settings_file(home, USER_SETTINGS)
     install.run_install(Recorder(True).confirm, Recorder(True).echo)

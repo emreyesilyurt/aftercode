@@ -35,7 +35,7 @@ The monitor reads the spool and sends each review or lesson to `claude -p`. Each
 
 ## Requirements
 
-- macOS. Linux is untested.
+- macOS. On Linux, the test suite passes in CI on Ubuntu, but aftercode has not been tried with real Claude Code sessions there.
 - Python 3.11 or newer.
 - The Claude Code CLI (`claude`) on your `PATH`, logged in to your Claude plan, or an `ANTHROPIC_API_KEY` if you set `evaluator.auth = "api_key"`.
 

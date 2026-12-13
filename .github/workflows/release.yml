@@ -1,8 +1,8 @@
 # Publish to TestPyPI and PyPI with Trusted Publishing (OIDC); no API tokens.
 #
-# A pushed tag `vX.Y.Z` builds the distributions once, tests the wheel on macOS,
-# uploads to TestPyPI, then waits for a manual approval on the `pypi`
-# environment before uploading to PyPI. Pushes to branches publish nothing.
+# A pushed tag `vX.Y.Z` builds the distributions once, tests the wheel on macOS
+# and Ubuntu, uploads to TestPyPI, then waits for a manual approval on the
+# `pypi` environment before uploading to PyPI. Pushes to branches publish nothing.
 
 name: Release
 
@@ -42,11 +42,12 @@ jobs:
           path: dist/
 
   test:
-    name: Test the wheel (macOS, Python ${{ matrix.python-version }})
+    name: Test the wheel (${{ matrix.os }}, Python ${{ matrix.python-version }})
     needs: build
-    runs-on: macos-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [macos-latest, ubuntu-latest]
         python-version: ["3.11", "3.14"]
     steps:
       - uses: actions/checkout@v6

@@ -91,7 +91,7 @@ By default:
 - `p` pauses all calls;
 - `prompt_review.enabled = false` turns prompt reviews off entirely.
 
-In testing with Claude Code 2.1.346, the CLI reported about $0.0002–0.0008 per prompt review and $0.02–0.03 per lesson. These figures are the CLI's own client-side estimates (`total_cost_usd`), not billed amounts.
+In testing with Claude Code 2.1.346, the CLI reported about $0.0002–0.002 per prompt review and $0.02–0.07 per lesson. A lesson costs more when the turn's edits are larger: the edits are part of its input, up to `capture.max_chars_total` (24,000 characters). These figures are the CLI's own client-side estimates (`total_cost_usd`), not billed amounts.
 
 ## Data and privacy
 

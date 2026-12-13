@@ -1,0 +1,60 @@
+# Build and test on every push to main and every pull request. Publishes nothing.
+#
+# Same build and test steps as release.yml, without the tag check (there is no
+# tag here) and with Ubuntu added to the test matrix.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Install build
+        run: python3 -m pip install --user build
+      - name: Build wheel and sdist
+        run: python3 -m build
+      - uses: actions/upload-artifact@v5
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  test:
+    name: Test the wheel (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false  # report every platform, even when one fails
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+        python-version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@v6
+        with:
+          name: python-package-distributions
+          path: dist/
+      - name: Install the built wheel
+        run: python -m pip install dist/*.whl pytest
+      - name: Run the tests against the installed wheel
+        run: python -m pytest -q

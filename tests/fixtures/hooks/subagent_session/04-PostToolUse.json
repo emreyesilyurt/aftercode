@@ -1,0 +1,47 @@
+{
+  "session_id": "11111111-1111-4111-8111-111111111111",
+  "transcript_path": "/Users/<USER>/.claude/projects/-Users-<USER>-projects-demo-app/11111111-1111-4111-8111-111111111111.jsonl",
+  "cwd": "/Users/<USER>/projects/demo-app",
+  "prompt_id": "22222221-2222-4222-8222-222222222222",
+  "permission_mode": "acceptEdits",
+  "agent_id": "a0000000000000001",
+  "agent_type": "general-purpose",
+  "effort": {
+    "level": "medium"
+  },
+  "model": "claude-haiku-5-5",
+  "context_window": {
+    "context_window_size": 1000000
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "/Users/<USER>/projects/demo-app/calc.py",
+    "old_string": "def add(a, b):\n    return a + b",
+    "new_string": "def add(a, b):\n    \"\"\"Return the sum of a and b.\"\"\"\n    return a + b",
+    "replace_all": false
+  },
+  "tool_response": {
+    "filePath": "/Users/<USER>/projects/demo-app/calc.py",
+    "oldString": "def add(a, b):\n    return a + b",
+    "newString": "def add(a, b):\n    \"\"\"Return the sum of a and b.\"\"\"\n    return a + b",
+    "originalFile": "def add(a, b):\n    return a + b\n",
+    "structuredPatch": [
+      {
+        "oldStart": 1,
+        "oldLines": 2,
+        "newStart": 1,
+        "newLines": 3,
+        "lines": [
+          " def add(a, b):",
+          "+    \"\"\"Return the sum of a and b.\"\"\"",
+          "     return a + b"
+        ]
+      }
+    ],
+    "userModified": false,
+    "replaceAll": false
+  },
+  "tool_use_id": "toolu_fixture_0002",
+  "duration_ms": 2
+}

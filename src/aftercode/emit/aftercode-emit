@@ -1,0 +1,48 @@
+#!/bin/sh
+# aftercode-emit: Claude Code hook emitter.
+#
+# Copies the hook payload from stdin into the aftercode spool.
+# - Never parses JSON; uses only a POSIX shell and base utilities
+#   (cat, mktemp, mv, rm, date, ps).
+# - Never writes to stdout or stderr: hook output can reach Claude's context.
+# - Always exits 0, so it can never block or disturb a Claude Code session.
+
+exec >/dev/null 2>&1
+set -f
+
+# 1. Child evaluator session: do nothing (recursion lock).
+[ "${AFTERCODE_CHILD:-}" = "1" ] && exit 0
+
+# 2. Monitor not running: do nothing.
+#    monitor.pid holds two lines: PID and the process start time from
+#    `LC_ALL=C ps -o lstart= -p PID`. Both must match, so a PID reused by
+#    another process after a monitor crash does not count as a live monitor.
+[ -n "${HOME:-}" ] || exit 0
+base="$HOME/.aftercode"
+pidfile="$base/monitor.pid"
+[ -f "$pidfile" ] || exit 0
+pid=""
+start=""
+{ IFS= read -r pid && IFS= read -r start; } < "$pidfile" || [ -n "$start" ] || exit 0
+case "$pid" in
+    ''|*[!0-9]*|0*) exit 0 ;;
+esac
+[ "$pid" -gt 1 ] || exit 0
+kill -0 "$pid" || exit 0
+set -- $start
+start="$*"
+set -- $(LC_ALL=C ps -o lstart= -p "$pid")
+[ -n "$start" ] && [ "$start" = "$*" ] || exit 0
+
+# 3. Write stdin to a temp file, then rename it into place atomically.
+spool="$base/spool"
+[ -d "$spool" ] || exit 0
+tmp=$(mktemp "$spool/.tmp-XXXXXX") || exit 0
+if cat > "$tmp"; then
+    mv "$tmp" "$spool/$(date +%s)-$$-${tmp##*/.tmp-}.json" || rm -f "$tmp"
+else
+    rm -f "$tmp"
+fi
+
+# 5. Always succeed.
+exit 0

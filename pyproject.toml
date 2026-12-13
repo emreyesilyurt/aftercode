@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aftercode"
+version = "0.1.0.dev0"
+description = "Side-pane TUI that reviews your Claude Code prompts and teaches the key technique behind each code change."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+    { name = "Emre Can Yeşilyurt", email = "emre@yesilyurt.me" },
+]
+keywords = ["claude-code", "tui", "code-review", "learning"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development",
+]
+dependencies = [
+    "textual>=8,<9",
+]
+
+[project.urls]
+Repository = "https://github.com/emreyesilyurt/aftercode"
+
+[project.scripts]
+aftercode = "aftercode.cli:main"
+
+[dependency-groups]
+test = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aftercode"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

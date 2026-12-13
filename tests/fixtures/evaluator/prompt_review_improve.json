@@ -1,0 +1,19 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 2,
+  "structured_output": {
+    "verdict": "improve",
+    "issue_tag": "missing-context",
+    "issue": "The prompt doesn't say what \"broken\" means (error message, failing behavior), which \"last change\" introduced it, or how to reproduce it, and gives no criteria for when the fix is done.",
+    "rewrite": "Fix the login bug that has reappeared since the last change. Symptoms: <describe what happens, e.g. error text or status code, and where it appears>. Repro: <steps, e.g. open /login, submit valid credentials>. Expected: <expected behavior>. Likely cause: the change in <commit hash, file, or PR>; check whether it was reverted or altered in a way that brings the bug back. Constraints: don't change the auth API contract or unrelated login flows, and don't disable existing tests. Done when: the repro steps succeed, the existing login tests pass, and you add a regression test that fails on the broken behavior."
+  },
+  "total_cost_usd": 0.0005997400000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1331,
+    "cache_read_input_tokens": 734,
+    "output_tokens": 652
+  }
+}
